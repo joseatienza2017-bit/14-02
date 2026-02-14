@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Historia ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #ffe4e1;
+            color: #d63031;
+            font-family: 'Dancing Script', cursive;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            perspective: 2500px;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .contenedor { display: flex; flex-direction: column; align-items: center; width: 100%; }
+
+        @keyframes latido {
+            0%, 60% { transform: scale(1); }
+            30% { transform: scale(1.1); }
+        }
+
+        #btn-corazon { font-size: 100px; background: none; border: none; cursor: pointer; animation: latido 2s infinite; }
+
+        @keyframes proyectarIzquierda {
+            0% { transform: translateZ(1000px) scale(5) rotate(-30deg); opacity: 0; }
+            100% { transform: translateZ(0) scale(1) rotate(-5deg); opacity: 1; }
+        }
+        @keyframes proyectarDerecha {
+            0% { transform: translateZ(1000px) scale(5) rotate(30deg); opacity: 0; }
+            100% { transform: translateZ(0) scale(1) rotate(5deg); opacity: 1; }
+        }
+
+        .foto-proyectada {
+            width: 320px; height: 400px; object-fit: cover;
+            border: 12px solid white; box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            cursor: pointer;
+        }
+
+        /* ESTRUCTURA DEL LIBRO */
+        .libro-contenedor {
+            display: none;
+            width: 700px; height: 480px;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .pagina-derecha {
+            position: absolute; width: 95%; height: 95%; top: 2.5%; left: 2.5%;
+            background: #fffcf2; z-index: 1;
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); /* 3 COLUMNAS */
+            grid-template-rows: repeat(2, 1fr);    /* 2 FILAS */
+            gap: 15px; padding: 25px; 
+            box-shadow: inset 10px 0 50px rgba(0,0,0,0.1);
+            border-radius: 5px 15px 15px 5px;
+            align-items: center;
+            justify-items: center;
+        }
+
+        .tapa-cierre {
+            position: absolute;
+            width: 110%; height: 110%;
+            background: linear-gradient(135deg, #d63031 0%, #8b1a1a 100%);
+            z-index: 10; transform-origin: left; transform: rotateY(-165deg);
+            transition: transform 4s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+            backface-visibility: hidden;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: white; border-left: 20px solid #631010; border-radius: 5px 15px 15px 5px;
+        }
+
+        .libro-cerrado .tapa-cierre { transform: rotateY(0deg); z-index: 999; }
+
+        @keyframes abrirPergamino {
+            0% { transform: scaleY(0); opacity: 0; }
+            100% { transform: scaleY(1); opacity: 1; }
+        }
+
+        .carta {
+            background: white; padding: 35px; border-radius: 2px;
+            color: #333; font-family: 'Segoe UI', sans-serif;
+            display: none; box-shadow: 0 20px 80px rgba(0,0,0,0.3);
+            max-width: 550px; transform-origin: top;
+            animation: abrirPergamino 1.5s cubic-bezier(0.23, 1, 0.32, 1);
+            text-align: left;
+        }
+
+        .btn-accion {
+            background-color: #d63031; color: white; border: none;
+            padding: 10px 25px; border-radius: 50px;
+            font-family: 'Dancing Script', cursive; font-size: 1.4rem;
+            cursor: pointer; margin-top: 20px; display: block; margin-left: auto; margin-right: auto;
+        }
+
+        .oculto { display: none; }
+
+        .foto-album {
+            width: 75%; 
+            aspect-ratio: 1/1.1;
+            object-fit: cover;
+            background: white;
+            padding: 5px;
+            border: 1px solid #ddd;
+            box-shadow: 3px 3px 8px rgba(0,0,0,0.1);
+            transform: rotate(var(--r)); 
+        }
+
+        #paso-final { display: none; flex-direction: column; align-items: center; }
+        #mensaje-final { font-size: 3rem; margin-top: 20px; min-height: 4rem; color: #d63031; }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor">
+        <div id="paso1">
+            <button id="btn-corazon" onclick="comenzar()">❤️</button>
+            <p style="font-size: 1.5rem;">Haz clic para empezar</p>
+        </div>
+
+        <div id="paso2" class="oculto">
+            <h1 id="texto-tipeado" style="font-size: 3.5rem;"></h1>
+        </div>
+
+        <div id="paso3" class="oculto">
+            <div id="contenedor-fotos"></div>
+            <div id="guia-click" style="font-family: sans-serif; margin-top: 20px; color: #d63031;"></div>
+        </div>
+
+        <div id="libro" class="libro-contenedor">
+            <div class="pagina-derecha" id="grid-fotos"></div>
+            <div class="tapa-cierre">
+                <h2 style="font-size: 4rem; margin: 0;">Nuestra Historia</h2>
+                <button id="btn-abrir-carta" class="btn-accion" style="background:white; color:#d63031; opacity:0; transition: 1s;" onclick="mostrarCartaFinal()">Abrir la carta</button>
+            </div>
+        </div>
+
+        <div id="paso5" class="carta">
+            <h2 style="color: #d63031; font-family: 'Dancing Script'; font-size: 2.2rem; margin-top:0; text-align: center;">Hola Agus,</h2>
+            <p style="font-size: 1.05rem; line-height: 1.5; font-family: sans-serif;">
+                ¡Feliz San Valentín / Día de los enamorados!<br><br>
+                No voy a escribir un testamento ni ponerme súper densa. Solo quería aprovechar la excusa de esta fecha comercial para este detallito, simple pero con amor.<br><br>
+                La verdad es que amo pasar tiempo con vos. Podré estar de mejor o peor humor, pero a pesar de eso, no hay espacio a la duda de que estoy enamorada de vos. Lo admito (aunque no lo haga tanto, tanto como vos). Muchas gracias por formar parte de mi vida. Fue un hecho sumamente inesperado, sin embargo para nada forzado y probablemente un punto de inflexión para ambos. Gracias por las risas, por escucharme y por ser como sos.<br><br>
+                Espero que hoy sea un lindo día, como todos.<br><br>
+                Un beso,<br>
+                <strong>Jose</strong>
+            </p>
+            <button class="btn-accion" onclick="irAlSnoopy()">Continuar...</button>
+        </div>
+
+        <div id="paso-final">
+            <img src="https://media.giphy.com/media/7vDoUoDZHoUQxMPkd7/giphy.gif" style="width: 200px; border-radius: 10px;">
+            <div id="mensaje-final"></div>
+        </div>
+    </div>
+
+    <audio id="musica" loop>
+        <source src="Everybody-loves-somebody.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const frase = "¡Feliz día de los enamorados, Agus! ❤️";
+        const fotos = ["foto1.jpeg", "foto2.jpeg", "foto3.jpeg", "foto4.jpeg", "foto5.jpeg", "foto6.jpeg"]; 
+        let i = 0, fotoActual = 0;
+
+        function comenzar() {
+            const audio = document.getElementById('musica');
+            audio.currentTime = 1.3; 
+            audio.play();
+            document.getElementById('paso1').classList.add('oculto');
+            document.getElementById('paso2').classList.remove('oculto');
+            escribir(frase, "texto-tipeado", () => {
+                setTimeout(() => {
+                    document.getElementById('paso2').classList.add('oculto');
+                    document.getElementById('paso3').classList.remove('oculto');
+                    mostrarFoto();
+                }, 1500);
+            });
+        }
+
+        function escribir(texto, elementoId, callback) {
+            let n = 0;
+            const el = document.getElementById(elementoId);
+            el.innerHTML = "";
+            function type() {
+                if (n < texto.length) {
+                    el.innerHTML += texto.charAt(n);
+                    n++;
+                    setTimeout(type, 50);
+                } else if (callback) { callback(); }
+            }
+            type();
+        }
+
+        function mostrarFoto() {
+            const cont = document.getElementById('contenedor-fotos');
+            const guia = document.getElementById('guia-click');
+            cont.innerHTML = "";
+            guia.innerHTML = (fotoActual === 0) ? "Toca la foto para avanzar..." : "";
+            const img = document.createElement('img');
+            img.src = fotos[fotoActual];
+            img.className = 'foto-proyectada';
+            img.style.animation = (fotoActual % 2 === 0) ? "proyectarDerecha 0.8s ease-out forwards" : "proyectarIzquierda 0.8s ease-out forwards";
+            img.onclick = siguiente;
+            cont.appendChild(img);
+        }
+
+        function siguiente() {
+            fotoActual++;
+            if (fotoActual < fotos.length) {
+                mostrarFoto();
+            } else {
+                document.getElementById('paso3').classList.add('oculto');
+                const libro = document.getElementById('libro');
+                libro.style.display = 'block';
+                const grid = document.getElementById('grid-fotos');
+                
+                fotos.forEach((src) => {
+                    const img = document.createElement('img');
+                    img.src = src;
+                    img.className = 'foto-album';
+                    // Pequeña rotación aleatoria para que parezca un álbum real pero ordenado
+                    img.style.setProperty('--r', (Math.random() * 6 - 3) + "deg");
+                    grid.appendChild(img);
+                });
+
+                setTimeout(() => {
+                    libro.classList.add('libro-cerrado');
+                    setTimeout(() => { document.getElementById('btn-abrir-carta').style.opacity = "1"; }, 4500);
+                }, 3000);
+            }
+        }
+
+        function mostrarCartaFinal() {
+            document.getElementById('libro').style.display = 'none';
+            document.getElementById('paso5').style.display = 'block';
+        }
+
+        function irAlSnoopy() {
+            document.getElementById('paso5').style.display = 'none';
+            document.getElementById('paso-final').style.display = 'flex';
+            escribir("Te quiero mucho <3", "mensaje-final");
+        }
+    </script>
+</body>
+</html>
